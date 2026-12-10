@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SAP暗記">
+  <meta name="theme-color" content="#0017C1">
+  <meta name="description" content="AWS SAP-C02 のサービスを、ドット絵の猫と一緒に覚えるゲーム（Web版）">
+  <title>SAP 暗記ゲーム</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/DotGothic16-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 全画面の風景と猫（背景） -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <!-- 画面（ホーム／一覧／カテゴリ／おぼえる／テスト）は app.js が描き分ける -->
+  <main id="app"><p class="loading dot">よみこみちゅう…</p></main>
+  <noscript>このゲームを遊ぶには JavaScript を有効にしてください。</noscript>
+  <script src="js/cats.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
