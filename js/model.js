@@ -441,6 +441,8 @@ class PracticeSession {
     this.options = [];
     this.chosen = null;
     this.isRetry = false;
+    /** 答える前に「そもそも解説」を開いているか（問題ごとに閉じた状態から始める） */
+    this.plainOpen = false;
     this.answeredIDs = new Set();
     this.correctCount = 0;
     this.answerCount = 0;
@@ -452,6 +454,11 @@ class PracticeSession {
 
   get answered() { return this.chosen != null; }
   get isCorrect() { return !!this.chosen && !!this.current && this.chosen.id === this.current.id; }
+
+  /** 答える前の「そもそも解説」を開閉する（正誤・XP・既読には影響しない） */
+  togglePlain() {
+    if (!this.answered) this.plainOpen = !this.plainOpen;
+  }
 
   /** 選んだ瞬間に正誤が決まり、既読になる */
   choose(option) {
@@ -474,6 +481,7 @@ class PracticeSession {
   /** 次の問題へ。キューが空なら一周完了 */
   next() {
     this.chosen = null;
+    this.plainOpen = false;
     if (this.queue.length === 0) {
       this.current = null;
       this.finished = true;

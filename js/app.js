@@ -100,6 +100,12 @@ function confusable(text) {
   return `<div class="confusable"><span class="k">⇔ 似たサービスとの違い</span><p>${esc(text)}</p></div>`;
 }
 
+/** 前提知識ゼロ向けの「そもそも解説」。データに plain がなければ何も出さない */
+function plainBox(text, id = "") {
+  if (!text) return "";
+  return `<div class="plain"${id ? ` id="${id}"` : ""}><span class="k">そもそも解説</span><p>${esc(text)}</p></div>`;
+}
+
 function boxDistribution(dist) {
   const total = Math.max(dist.reduce((a, b) => a + b, 0), 1);
   const bar = dist.map((n, b) => `<i style="width:${(n / total) * 100}%;background:var(--box${b})"></i>`).join("");
@@ -236,7 +242,7 @@ function browseResults() {
   if (app.browse.showPatterns) {
     const items = q ? app.data.patterns.filter((p) => p.prompt.toLowerCase().includes(q) || p.answer.toLowerCase().includes(q)) : app.data.patterns;
     return `<p class="group-title">頻出の判断パターン（${items.length}件）</p><div class="group"><div class="cells">${items
-      .map((p) => `<div class="cell stack"><span class="secondary" style="font-size:15px">${esc(p.prompt)}</span><strong>→ ${esc(p.answer)}</strong></div>`)
+      .map((p) => `<div class="cell stack"><span class="secondary" style="font-size:15px">${esc(p.prompt)}</span><strong>→ ${esc(p.answer)}</strong>${p.plain ? `<span class="plain-text">${esc(p.plain)}</span>` : ""}</div>`)
       .join("")}</div></div>`;
   }
   const services = filteredServices();
@@ -273,6 +279,7 @@ function renderDetail(service) {
       ${service.shortName !== service.name ? `<span>略称：${esc(service.shortName)}</span>` : ""}
       <div class="tags">${tag(IMPORTANCE[service.importance].stars)}${tag(service.category)}</div>
     </div></div></div>
+    ${service.plain ? `<p class="group-title">そもそも解説</p><div class="group"><div class="cells"><div class="cell"><p>${esc(service.plain)}</p></div></div></div>` : ""}
     <p class="group-title">用途</p><div class="group"><div class="cells"><div class="cell"><p>${esc(service.description)}</p></div></div></div>
     <p class="group-title">キーワード</p><div class="group"><div class="cells">${service.keywords.map((k) => `<div class="cell">${esc(k)}</div>`).join("")}</div></div>
     ${service.confusable ? `<p class="group-title">混同注意</p><div class="group"><div class="cells"><div class="cell"><p>${esc(service.confusable)}</p></div></div></div>` : ""}
@@ -310,11 +317,11 @@ function renderStudy(session) {
   if (session.revealed) {
     answer = '<hr class="div">';
     if (card.mode === "forward" || card.mode === "quiz") {
-      answer += `<p class="answer-name">${esc(s.name)}</p>${s.shortName !== s.name ? `<p class="short">略称：${esc(s.shortName)}</p>` : ""}${confusable(s.confusable)}`;
+      answer += `<p class="answer-name">${esc(s.name)}</p>${s.shortName !== s.name ? `<p class="short">略称：${esc(s.shortName)}</p>` : ""}${plainBox(s.plain)}${confusable(s.confusable)}`;
     } else if (card.mode === "reverse") {
-      answer += `<p class="desc">${esc(s.description)}</p>${keywordList(s.keywords)}${confusable(s.confusable)}`;
+      answer += `<p class="desc">${esc(s.description)}</p>${plainBox(s.plain)}${keywordList(s.keywords)}${confusable(s.confusable)}`;
     } else {
-      answer += `<p class="answer-pattern">${esc(p.answer)}</p>`;
+      answer += `<p class="answer-pattern">${esc(p.answer)}</p>${plainBox(p.plain)}`;
     }
   }
 
@@ -372,7 +379,9 @@ function renderPractice(session) {
   let body;
   if (!session.answered) {
     body = `<div class="tags">${tag(IMPORTANCE[s.importance].stars)}${tag(s.category)}${session.isRetry ? tag("もういちど", "var(--error)") : ""}</div>
-      <p class="sub">このサービスは？</p>
+      <div class="askrow"><p class="sub">このサービスは？</p><span class="spacer"></span>
+        ${s.plain ? `<button class="plainbtn" data-action="toggle-plain" aria-expanded="${session.plainOpen}" aria-controls="plain-box">${session.plainOpen ? "解説をとじる" : "そもそも解説"}</button>` : ""}</div>
+      ${session.plainOpen ? plainBox(s.plain, "plain-box") : ""}
       <p class="desc small">${esc(s.description)}</p>${keywordList(s.keywords)}`;
   } else {
     // 答えたら、結果と正解の名前を先頭に、その下に用途・キーワード・違い
@@ -382,6 +391,7 @@ function renderPractice(session) {
     body += `<div style="display:flex;flex-direction:column;gap:4px"><p class="answer-name">${esc(s.name)}</p>
       ${s.shortName !== s.name ? `<p class="short">略称：${esc(s.shortName)}</p>` : ""}
       <div class="tags">${tag(IMPORTANCE[s.importance].stars)}${tag(s.category)}</div></div>
+      ${plainBox(s.plain)}
       <p class="desc small">${esc(s.description)}</p>${keywordList(s.keywords)}${confusable(s.confusable)}`;
   }
   const controls = !session.answered
@@ -389,7 +399,7 @@ function renderPractice(session) {
     : bigButton("つぎへ", session.isCorrect ? "var(--success)" : "var(--primary-fill)", "practice-next");
 
   return `<div class="screen game">${header}
-    <div class="sheet"><div class="sheet-body" data-scroll="practice">${body}</div><div class="sheet-controls">${controls}</div></div>
+    <div class="sheet${session.plainOpen && !session.answered ? " reading" : ""}"><div class="sheet-body" data-scroll="practice">${body}</div><div class="sheet-controls">${controls}</div></div>
   </div>`;
 }
 
@@ -503,6 +513,11 @@ function handleAction(el) {
     case "forgot": session.answer(false); render(); break;
     case "quiz-choose": session.choose(session.quizOptions[+el.dataset.index]); render(); break;
     // おぼえる
+    case "toggle-plain":
+      session.togglePlain();
+      render();
+      document.querySelector(".plainbtn").focus({ preventScroll: true });
+      break;
     case "practice-choose":
       session.choose(session.options[+el.dataset.index]);
       render();

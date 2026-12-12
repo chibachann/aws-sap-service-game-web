@@ -73,7 +73,7 @@ button:disabled { cursor: default; }
 /* 角を階段状に欠いた「ドット絵の角丸」（iOS版 PixelRect と同じ形） */
 .px { --s: 4px; }
 .px, .big::before, .big .face, .choice::before, .choice .face, .choice .face::before, .entry::before, .entry .face,
-.tag, .tag::before, .badge, .seg button, .material, .panel, .sheet, .linkrow, .progress-box, .confusable {
+.tag, .tag::before, .badge, .seg button, .material, .panel, .sheet, .linkrow, .progress-box, .confusable, .plain, .plainbtn {
   clip-path: polygon(
     calc(2 * var(--s)) 0, calc(100% - 2 * var(--s)) 0, calc(100% - 2 * var(--s)) var(--s), calc(100% - var(--s)) var(--s),
     calc(100% - var(--s)) calc(2 * var(--s)), 100% calc(2 * var(--s)), 100% calc(100% - 2 * var(--s)), calc(100% - var(--s)) calc(100% - 2 * var(--s)),
@@ -264,6 +264,15 @@ button:disabled { cursor: default; }
 .confusable { --s: 4px; background: var(--primary-subtle); padding: var(--s2); display: flex; flex-direction: column; gap: 4px; }
 .confusable .k { font-family: var(--dot); font-size: 14px; color: var(--label2); }
 .confusable p { margin: 0; font-size: 17px; line-height: 1.45; }
+/* 答える前に解説を開いている間は、スクロールせず読めるようシートを広げる */
+.sheet.reading { height: 80%; }
+/* そもそも解説：開閉ボタンと本文。本文は長文なので通常フォント */
+.askrow { display: flex; align-items: center; gap: var(--s1); }
+.plainbtn { flex: none; min-height: 44px; padding: 0 var(--s2); font-family: var(--dot); font-size: 16px; color: #fff; background: var(--primary-fill); }
+.plain { background: var(--bg2); padding: var(--s2); display: flex; flex-direction: column; gap: 4px; }
+.plain .k { font-family: var(--dot); font-size: 14px; color: var(--primary); }
+.plain p { margin: 0; font-size: 17px; line-height: 1.6; }
+.plain-text { font-size: 15px; line-height: 1.5; }
 hr.div { border: 0; border-top: 1px solid var(--separator); margin: 0; width: 100%; }
 .result { font-family: var(--dot); font-size: 24px; margin: 0; }
 .result.ok { color: var(--success); }
